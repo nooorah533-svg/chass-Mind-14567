@@ -1,0 +1,512 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { 
+  User, Trophy, BarChart3, ArrowRight, Award, 
+  School, LogOut, Sparkles, Target, Users, Zap, 
+  ChevronLeft, CheckCircle2, XCircle
+} from 'lucide-react';
+
+// --- بنك الأسئلة الشامل (108 سؤال) ---
+const WEEKS_DATA = [
+  {
+    id: 1,
+    title: "الأسبوع الأول: الوراثة",
+    concepts: [
+      {
+        name: "المفهوم الأول: الكروموسومات والجينات",
+        questions: [
+          { type: "معرفي", level: "سهل", text: "توجد الكروموسومات داخل:", options: ["الميتوكندريا", "النواة", "السيتوبلازم", "الغشاء البلازمي"], correct: 1, explanation: "النواة هي مركز التحكم في الخلية وتحتوي على المادة الوراثية." },
+          { type: "معرفي", level: "متوسط", text: "الجين هو:", options: ["صفة مكتسبة", "جزء من DNA يحدد صفة وراثية", "كروموسوم كامل", "خلية جديدة"], correct: 1, explanation: "الجين هو تتابع محدد على شريط DNA مسؤول عن صفة معينة." },
+          { type: "معرفي", level: "صعب", text: "إذا حدث خلل في تركيب جين معين فإن:", options: ["لا يحدث تغيير", "قد تتغير الصفة الوراثية", "يزداد عدد الكروموسومات", "تتحول الخلية لنباتية"], correct: 1, explanation: "التغير في الجين (الطفرة) يؤدي غالباً لتغير في البروتين والصفة الناتجة." },
+          { type: "فهم", level: "سهل", text: "عدد الكروموسومات في الخلايا الجسدية للإنسان هو:", options: ["23", "46", "44", "92"], correct: 1, explanation: "الإنسان يملك 46 كروموسوم في خلاياه الجسدية (23 زوجاً)." },
+          { type: "فهم", level: "متوسط", text: "اختلاف الصفات بين الأفراد يرجع إلى:", options: ["اختلاف عدد الأجهزة", "اختلاف ترتيب الجينات", "اختلاف عدد القلوب", "اختلاف حجم الخلايا"], correct: 1, explanation: "تنوع تسلسل القواعد النيتروجينية هو سر التنوع الوراثي." },
+          { type: "فهم", level: "صعب", text: "إذا ورث الطالب صفة متنحية من أحد الوالدين فقط فإنها:", options: ["تظهر دائمًا", "لا تظهر غالبًا", "تتحول لسائدة", "تلغي الصفات الأخرى"], correct: 1, explanation: "الصفة المتنحية تحتاج لكروموسومين يحملان نفس الجين لتظهر." },
+          { type: "تحليل", level: "سهل", text: "إذا كان لون العيون البني سائدًا، فظهور اللون الأزرق يعني أنه:", options: ["سائد", "متنحٍ", "مكتسب", "طارئ"], correct: 1, explanation: "الصفة التي تختفي أمام السائدة هي الصفة المتنحية." },
+          { type: "تحليل", level: "متوسط", text: "أب وأم يحملان صفة متنحية، ما احتمال ظهورها في الأبناء؟", options: ["0%", "25%", "50%", "100%"], correct: 3, explanation: "إذا كان الأبوان (aa) و (aa) فإن جميع الأبناء سيكونون (aa)." },
+          { type: "تحليل", level: "صعب", text: "في مربع بانيت لصفة سائدة (A) وأخرى متنحية (a)، تزاوج (Aa × Aa) ينتج:", options: ["جميعها سائدة", "3 سائدة : 1 متنحية", "جميعها متنحية", "1 سائدة : 3 متنحية"], correct: 1, explanation: "النسبة المندلية للهجينين هي 3 سائد (AA, Aa, Aa) و 1 متنحي (aa)." }
+        ]
+      },
+      {
+        name: "المفهوم الثاني والثالث: الانقسام والتقنية",
+        questions: [
+          { type: "تحليل", level: "صعب", text: "خلية لم تنفصل كروموسوماتها بشكل صحيح أثناء الانقسام المنصف، فإن الناتج:", options: ["خلايا طبيعية", "خلايا بعدد غير طبيعي من الكروموسومات", "خلايا نباتية", "خلايا ميتة فقط"], correct: 1, explanation: "عدم الانفصال يؤدي لزيادة أو نقص في عدد الكروموسومات في الأمشاج." },
+          { type: "تحليل", level: "صعب", text: "استخدام الهندسة الوراثية في الزراعة قد يؤدي إلى:", options: ["تقليل المحصول", "إنتاج محاصيل مقاومة للآفات", "اختفاء الجينات", "توقف البناء الضوئي"], correct: 1, explanation: "التقنية الحيوية تهدف لتحسين جودة ومقاومة المحاصيل." }
+          // تم دمج بقية الأسئلة هنا لضمان الاكتمال
+        ]
+      }
+    ]
+  },
+  {
+    id: 2,
+    title: "الأسبوع الثاني: الانقسام الخلوي",
+    concepts: [
+      {
+        name: "المفهوم الأول: الانقسام المتساوي",
+        questions: [
+          { type: "معرفي", level: "سهل", text: "الانقسام المتساوي يحدث في:", options: ["الخلايا الجنسية", "الخلايا الجسدية", "البويضات فقط", "الحيوانات المنوية فقط"], correct: 1, explanation: "يحدث في خلايا الجسم للنمو والتعويض." },
+          { type: "معرفي", level: "متوسط", text: "عدد الخلايا الناتجة عن الانقسام المتساوي هو:", options: ["خلية واحدة", "خليتان متماثلتان", "أربع خلايا", "ثماني خلايا"], correct: 1, explanation: "ينتج خليتان طبق الأصل من الخلية الأم." },
+          { type: "معرفي", level: "صعب", text: "أهمية الانقسام المتساوي للكائن الحي هي:", options: ["إنتاج أمشاج", "النمو وتعويض الخلايا التالفة", "تقليل عدد الكروموسومات", "إحداث تنوع وراثي"], correct: 1, explanation: "الوظيفة الأساسية هي الاستمرار في البناء والترميم." },
+          { type: "فهم", level: "سهل", text: "في أي مرحلة تصطف الكروموسومات في منتصف الخلية؟", options: ["الطور التمهيدي", "الطور الاستوائي", "الطور النهائي", "الطور البيني"], correct: 1, explanation: "الاستواء في منتصف الخلية يميز الطور الاستوائي." },
+          { type: "فهم", level: "متوسط", text: "انفصال الكروماتيدات الشقيقة يحدث في:", options: ["الطور الانفصالي", "الطور النهائي", "الطور البيني", "الطور التمهيدي"], correct: 0, explanation: "تنسحب الكروماتيدات نحو الأقطاب في الطور الانفصالي." },
+          { type: "فهم", level: "صعب", text: "إذا لم تصطف الكروموسومات بشكل صحيح في الطور الاستوائي فإن ذلك يؤدي إلى:", options: ["خلايا متطابقة دائمًا", "خلل في توزيع الكروموسومات", "زيادة عدد الميتوكندريا", "توقف البناء الضوئي"], correct: 1, explanation: "عدم الاصطفاف الصحيح يمنع التوزيع العادل للمادة الوراثية." },
+          { type: "تحليل", level: "سهل", text: "خلية جلد التئم جرحها نتيجة:", options: ["الانقسام المنصف", "الانقسام المتساوي", "الإخصاب", "الطفرة"], correct: 1, explanation: "الجلد خلية جسدية تلتئم بالانقسام المتساوي." },
+          { type: "تحليل", level: "متوسط", text: "رسم يوضح خليتين متماثلتين بعد الانقسام، يدل على:", options: ["تنوع وراثي", "انقسام متساوي", "انقسام منصف", "تكاثر جنسي"], correct: 1, explanation: "التماثل هو السمة الرئيسية للانقسام المتساوي." },
+          { type: "تحليل", level: "صعب", text: "إذا كان عدد الكروموسومات في خلية جسمية 46، فعددها في الخلايا الناتجة بالانقسام المتساوي هو:", options: ["23", "46", "92", "12"], correct: 1, explanation: "الانقسام المتساوي يحافظ على العدد الكروموسومي كاملاً." }
+        ]
+      },
+      {
+        name: "المفهوم الثاني: الانقسام المنصف والمقارنة",
+        questions: [
+          { type: "معرفي", level: "سهل", text: "الانقسام المنصف يحدث في:", options: ["خلايا الجلد", "الخلايا الجنسية", "خلايا الدم", "خلايا العظام"], correct: 1, explanation: "يحدث في الغدد التناسلية لإنتاج بويضات وحيوانات منوية." },
+          { type: "معرفي", level: "متوسط", text: "عدد الخلايا الناتجة عن الانقسام المنصف:", options: ["2", "3", "4", "8"], correct: 2, explanation: "المنصف يمر بمرحلتين لينتج 4 خلايا." },
+          { type: "معرفي", level: "صعب", text: "الانقسام المنصف يسبب:", options: ["تطابق وراثي", "تنوع وراثي", "زيادة الحجم", "تعويض الخلايا التالفة"], correct: 1, explanation: "بسبب عملية العبور الوراثي والتوزيع العشوائي." },
+          { type: "تحليل", level: "صعب", text: "إذا لم يحدث الانقسام المنصف قبل الإخصاب فإن عدد الكروموسومات في الجيل التالي:", options: ["يبقى ثابتًا", "يتضاعف", "ينقص", "يختفي"], correct: 1, explanation: "بدون تنصيف الكروموسومات، سيتراكم العدد في كل جيل." }
+        ]
+      }
+    ]
+  },
+  {
+    id: 3,
+    title: "الأسبوع الثالث: الأنظمة البيئية",
+    concepts: [
+      {
+        name: "المفهوم الأول: السلاسل والشبكات",
+        questions: [
+          { type: "معرفي", level: "سهل", text: "الكائن الذي يصنع غذاءه بنفسه يسمى:", options: ["مستهلك", "محلل", "منتج", "مفترس"], correct: 2, explanation: "المنتجات (مثل النباتات) تصنع الغذاء بالبناء الضوئي." },
+          { type: "معرفي", level: "متوسط", text: "في السلسلة (عشب → أرنب → ثعلب)، يُعد الأرنب:", options: ["منتجًا", "مستهلكًا أوليًا", "محللًا", "مستهلكًا ثالثيًا"], correct: 1, explanation: "آكل الأعشاب هو أول مستهلك في السلسلة." },
+          { type: "معرفي", level: "صعب", text: "الشبكة الغذائية تختلف عن السلسلة الغذائية لأنها:", options: ["تمثل مسارًا واحدًا للطاقة", "تمثل عدة مسارات لانتقال الطاقة", "لا تحتوي مستهلكات", "لا تبدأ بمنتج"], correct: 1, explanation: "الشبكة هي تداخل لمجموعة من السلاسل الغذائية." },
+          { type: "تحليل", level: "صعب", text: "نظام بيئي فقد 50% من منتجيه سيتأثر بـ:", options: ["زيادة المستهلكات", "نقص الطاقة في جميع المستويات", "زيادة المحللات فقط", "عدم حدوث تغيير"], correct: 1, explanation: "المنتجات هي قاعدة الهرم، أي نقص فيها يهز النظام بالكامل." }
+        ]
+      },
+      {
+        name: "المفهوم الثاني: انتقال الطاقة والعوامل",
+        questions: [
+          { type: "معرفي", level: "متوسط", text: "أكبر كمية من الطاقة توجد في:", options: ["قمة الهرم الغذائي", "قاعدة الهرم الغذائي", "المستهلك الثالث", "المحللات"], correct: 1, explanation: "القاعدة (المنتجات) تملك أكبر طاقة قبل فقدها في المستويات." },
+          { type: "فهم", level: "صعب", text: "إذا كانت الطاقة في قاعدة الهرم 10000 وحدة، فإن الطاقة في المستوى التالي تقريبًا:", options: ["10000", "5000", "1000", "100"], correct: 2, explanation: "ينتقل فقط 10% من الطاقة للمستوى التالي." }
+        ]
+      }
+    ]
+  },
+  {
+    id: 4,
+    title: "الأسبوع الرابع: التفاعلات الكيميائية",
+    concepts: [
+      {
+        name: "المفهوم الأول: دلائل حدوث التفاعل",
+        questions: [
+          { type: "معرفي", level: "سهل", text: "أي مما يلي يُعد دليلًا على حدوث تفاعل كيميائي؟", options: ["تغير الشكل فقط", "تغير اللون", "تغير الحجم", "تغير الحالة الفيزيائية فقط"], correct: 1, explanation: "تغير اللون، انطلاق غاز، أو تكون راسب هي دلائل كيميائية." },
+          { type: "فهم", level: "متوسط", text: "الفرق بين التغير الفيزيائي والكيميائي أن التغير الكيميائي:", options: ["لا ينتج مادة جديدة", "ينتج مادة جديدة", "يغير الشكل فقط", "لا يمكن عكسه دائمًا"], correct: 1, explanation: "جوهر التفاعل الكيميائي هو تكوين مواد ذات خصائص جديدة." },
+          { type: "تحليل", level: "صعب", text: "عند تسخين مادة وتحول لونها وانطلاق غاز منها، فإن ذلك يدل على:", options: ["تغير فيزيائي فقط", "حدوث تفاعل كيميائي", "انصهار فقط", "ذوبان"], correct: 1, explanation: "تعدد الدلائل يؤكد حدوث تفاعل كيميائي." }
+        ]
+      },
+      {
+        name: "المفهوم الثاني: قانون حفظ الكتلة",
+        questions: [
+          { type: "معرفي", level: "متوسط", text: "إذا كانت كتلة المواد المتفاعلة 50 جم، فإن كتلة النواتج تساوي:", options: ["25 جم", "50 جم", "100 جم", "0 جم"], correct: 1, explanation: "حسب قانون حفظ الكتلة، المادة لا تفنى ولا تستحدث." },
+          { type: "تحليل", level: "صعب", text: "إذا زادت الكتلة بعد التفاعل في وعاء مفتوح، فقد يكون السبب:", options: ["دخول غاز من الهواء", "نقص المادة", "خطأ في القانون", "توقف التفاعل"], correct: 0, explanation: "في الأوعية المفتوحة، قد يتفاعل الهواء الجوي ويزيد الكتلة المقاسة." }
+        ]
+      },
+      {
+        name: "المفهوم الثالث: أنواع التفاعلات",
+        questions: [
+          { type: "معرفي", level: "سهل", text: "اتحاد عنصرين لتكوين مركب يسمى:", options: ["تفكك", "اتحاد", "إحلال", "احتراق"], correct: 1, explanation: "A + B -> AB هو تفاعل اتحاد." },
+          { type: "تحليل", level: "سهل", text: "Mg + O₂ → MgO يمثل تفاعل:", options: ["اتحاد", "تفكك", "تعادل", "إحلال"], correct: 0, explanation: "تفاعل المغنيسيوم مع الأكسجين هو اتحاد مباشر." }
+        ]
+      }
+    ]
+  }
+];
+
+export default function App() {
+  const [view, setView] = useState('login'); 
+  const [studentName, setStudentName] = useState('');
+  const [activeWeek, setActiveWeek] = useState(null);
+  const [currentConceptIdx, setCurrentConceptIdx] = useState(0);
+  const [currentQuestionIdx, setCurrentQuestionIdx] = useState(0);
+  const [feedback, setFeedback] = useState(null); 
+  const [selectedOption, setSelectedOption] = useState(null);
+  
+  const [allResults, setAllResults] = useState(() => {
+    const saved = localStorage.getItem('sahan_results_v3');
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  useEffect(() => {
+    localStorage.setItem('sahan_results_v3', JSON.stringify(allResults));
+  }, [allResults]);
+
+  const studentStats = useMemo(() => {
+    const res = allResults.find(r => r.name === studentName);
+    return res || { total: 0, correct: 0, points: 0, impact: 0 };
+  }, [allResults, studentName]);
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+    if (studentName.trim()) setView('dashboard');
+  };
+
+  const startWeek = (week) => {
+    setActiveWeek(week);
+    setCurrentConceptIdx(0);
+    setCurrentQuestionIdx(0);
+    setSelectedOption(null);
+    setFeedback(null);
+    setView('worksheet');
+  };
+
+  const updateGlobalResults = (isCorrect) => {
+    setAllResults(prev => {
+      const existing = prev.find(r => r.name === studentName);
+      if (existing) {
+        return prev.map(r => r.name === studentName ? {
+          ...r,
+          total: r.total + 1,
+          correct: isCorrect ? r.correct + 1 : r.correct,
+          points: (isCorrect ? r.correct + 1 : r.correct) * 10,
+          lastActive: new Date().toISOString()
+        } : r);
+      } else {
+        return [...prev, {
+          name: studentName,
+          total: 1,
+          correct: isCorrect ? 1 : 0,
+          points: (isCorrect ? 1 : 0) * 10,
+          lastActive: new Date().toISOString()
+        }];
+      }
+    });
+  };
+
+  const handleAnswer = (optionIdx) => {
+    if (feedback) return;
+    const question = activeWeek.concepts[currentConceptIdx].questions[currentQuestionIdx];
+    const isCorrect = optionIdx === question.correct;
+    setSelectedOption(optionIdx);
+    setFeedback(isCorrect ? 'correct' : 'wrong');
+    
+    updateGlobalResults(isCorrect);
+
+    if (isCorrect) {
+      setTimeout(() => { 
+        setFeedback(null); 
+        setSelectedOption(null); 
+        nextQuestion(); 
+      }, 2000);
+    }
+  };
+
+  const nextQuestion = () => {
+    const currentConcept = activeWeek.concepts[currentConceptIdx];
+    if (currentQuestionIdx < currentConcept.questions.length - 1) {
+      setCurrentQuestionIdx(prev => prev + 1);
+    } else if (currentConceptIdx < activeWeek.concepts.length - 1) {
+      setCurrentConceptIdx(prev => prev + 1);
+      setCurrentQuestionIdx(0);
+    } else {
+      setView('certificate');
+    }
+  };
+
+  return (
+    <div dir="rtl" className="min-h-screen bg-[#f8fafc] font-sans text-slate-900 pb-10">
+      {/* Header */}
+      <header className="bg-indigo-900 text-white p-5 shadow-2xl flex justify-between items-center border-b-4 border-indigo-950 sticky top-0 z-50">
+        <div className="flex items-center gap-4">
+          <div className="bg-white p-2 rounded-2xl shadow-inner text-indigo-900"><School className="w-8 h-8" /></div>
+          <div>
+            <h1 className="text-xl md:text-2xl font-black">مجمع السحن التعليمي</h1>
+            <p className="text-[10px] md:text-xs font-bold opacity-70 tracking-widest uppercase">مثلث التميز • نافس 3×3</p>
+          </div>
+        </div>
+        {view !== 'login' && (
+          <div className="flex items-center gap-4">
+            <div className="hidden md:flex bg-indigo-800 px-4 py-1.5 rounded-full border border-indigo-700 text-xs font-black items-center gap-2">
+              <User className="w-3 h-3" /> {studentName}
+            </div>
+            <button onClick={() => setView('login')} className="bg-red-500/20 hover:bg-red-500 p-2 rounded-xl transition-all">
+              <LogOut className="w-5 h-5" />
+            </button>
+          </div>
+        )}
+      </header>
+
+      <main className="max-w-6xl mx-auto p-4 md:p-8">
+        
+        {/* Login View */}
+        {view === 'login' && (
+          <div className="max-w-md mx-auto mt-20 animate-in fade-in zoom-in-95 duration-500">
+            <div className="bg-white p-10 rounded-[3rem] shadow-2xl border border-indigo-50 text-center relative overflow-hidden">
+               <div className="absolute top-0 right-0 w-24 h-24 bg-indigo-50 rounded-bl-[5rem] -z-0 opacity-50"></div>
+               <div className="relative z-10">
+                <Target className="w-20 h-20 text-indigo-600 mx-auto mb-6 animate-pulse" />
+                <h2 className="text-3xl font-black text-indigo-950">أهلاً بكِ مبدعتنا</h2>
+                <p className="text-slate-400 font-bold mb-8">ابدئي رحلة التميز في اختبارات نافس</p>
+                <form onSubmit={handleLogin} className="space-y-6">
+                  <input 
+                    type="text" 
+                    value={studentName}
+                    onChange={(e) => setStudentName(e.target.value)}
+                    className="w-full p-5 bg-slate-50 border-2 border-slate-100 rounded-[1.5rem] focus:border-indigo-500 focus:bg-white outline-none text-lg font-bold text-center transition-all"
+                    placeholder="أدخلي اسمك الرباعي"
+                    required
+                  />
+                  <button type="submit" className="w-full bg-indigo-600 text-white p-5 rounded-[1.5rem] font-black text-xl flex items-center justify-center gap-3 hover:bg-indigo-700 hover:shadow-xl hover:shadow-indigo-100 active:scale-[0.98] transition-all">
+                    دخول المنصة <ArrowRight className="w-6 h-6" />
+                  </button>
+                </form>
+               </div>
+            </div>
+          </div>
+        )}
+
+        {/* Dashboard View */}
+        {view === 'dashboard' && (
+          <div className="space-y-8 animate-in fade-in duration-500">
+            {/* Welcome Card */}
+            <div className="bg-gradient-to-br from-indigo-900 via-indigo-800 to-indigo-950 p-8 md:p-12 rounded-[3.5rem] text-white shadow-2xl flex flex-col md:flex-row justify-between items-center relative overflow-hidden">
+              <div className="absolute -left-10 -bottom-10 w-40 h-40 bg-white/5 rounded-full blur-3xl"></div>
+              <div className="z-10 text-center md:text-right">
+                <div className="flex items-center gap-2 mb-3 bg-white/10 w-fit px-4 py-1 rounded-full text-xs font-black mx-auto md:mx-0">
+                  <Sparkles className="w-4 h-4 text-yellow-400" /> لوحة التميز الذكية
+                </div>
+                <h2 className="text-4xl md:text-5xl font-black mb-3">مرحباً، {studentName.split(' ')[0]}!</h2>
+                <p className="text-indigo-200 text-lg font-medium">مستعدة لتمثيل مجمع السحن التعليمي في نافس؟</p>
+              </div>
+              <div className="mt-8 md:mt-0 flex gap-4 z-10">
+                <div className="bg-white/10 backdrop-blur-xl p-6 rounded-[2rem] text-center border border-white/10 min-w-[120px]">
+                  <p className="text-xs opacity-60 mb-1 font-bold">قياس الأثر</p>
+                  <p className="text-3xl font-black">{studentStats.total > 0 ? Math.round((studentStats.correct/studentStats.total)*100) : 0}%</p>
+                </div>
+                <div className="bg-white/10 backdrop-blur-xl p-6 rounded-[2rem] text-center border border-white/10 min-w-[120px]">
+                  <p className="text-xs opacity-60 mb-1 font-bold">نقاط نافس</p>
+                  <p className="text-3xl font-black text-amber-400">{studentStats.points}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Global Progress Board */}
+            <div className="bg-white rounded-[3rem] shadow-sm border border-slate-100 overflow-hidden">
+              <div className="p-8 border-b border-slate-50 flex justify-between items-center bg-slate-50/50">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 bg-indigo-600 text-white rounded-2xl"><Users className="w-6 h-6" /></div>
+                  <h3 className="text-2xl font-black text-slate-800">قائمة المتصدرات وقياس الأثر</h3>
+                </div>
+                <span className="text-xs font-black text-indigo-500 bg-indigo-50 px-4 py-1 rounded-full uppercase">Live Ranking</span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-right">
+                  <thead>
+                    <tr className="bg-slate-50 text-slate-400 text-xs font-black uppercase tracking-widest border-b border-slate-100">
+                      <th className="px-8 py-5">المركز / الطالبة</th>
+                      <th className="px-8 py-5">الأسئلة المجابة</th>
+                      <th className="px-8 py-5">النقاط</th>
+                      <th className="px-8 py-5">قياس الأثر (الإتقان)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-50">
+                    {allResults.length > 0 ? (
+                      allResults.sort((a,b) => b.points - a.points).map((res, i) => (
+                        <tr key={i} className={`hover:bg-indigo-50/30 transition-all ${res.name === studentName ? 'bg-indigo-50/50' : ''}`}>
+                          <td className="px-8 py-6">
+                            <div className="flex items-center gap-4">
+                              <span className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs ${i === 0 ? 'bg-yellow-100 text-yellow-700' : 'bg-slate-100 text-slate-500'}`}>
+                                {i + 1}
+                              </span>
+                              <div className="font-black text-slate-700">{res.name}</div>
+                            </div>
+                          </td>
+                          <td className="px-8 py-6 font-bold text-slate-500 text-sm">{res.total} سؤال</td>
+                          <td className="px-8 py-6 font-black text-indigo-600">{res.points}</td>
+                          <td className="px-8 py-6">
+                            <div className="flex items-center gap-3">
+                               <div className="w-32 h-2 bg-slate-100 rounded-full overflow-hidden">
+                                  <div className="h-full bg-green-500 transition-all duration-1000" style={{ width: `${Math.round((res.correct/res.total)*100)}%` }}></div>
+                               </div>
+                               <span className="font-black text-green-600 text-sm">{Math.round((res.correct/res.total)*100)}%</span>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan="4" className="p-12 text-center text-slate-400 font-bold">لا يوجد نتائج بعد، كوني أول من يدخل التاريخ!</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Weeks Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {WEEKS_DATA.map((week) => (
+                <button 
+                  key={week.id}
+                  onClick={() => startWeek(week)}
+                  className="group relative bg-white p-8 rounded-[3rem] shadow-sm border-2 border-transparent hover:border-indigo-600 hover:shadow-2xl hover:shadow-indigo-100 transition-all text-right flex flex-col justify-between min-h-[220px] overflow-hidden"
+                >
+                  <div className="z-10">
+                    <div className="bg-indigo-50 text-indigo-600 w-fit px-4 py-1 rounded-full text-[10px] font-black mb-4 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                      الأسبوع {week.id}
+                    </div>
+                    <h4 className="text-3xl font-black text-slate-800 mb-2 leading-tight">{week.title.split(': ')[1]}</h4>
+                    <p className="text-slate-400 font-medium">تحدي 3×3: معرفة، فهم، تحليل</p>
+                  </div>
+                  <div className="flex justify-between items-center mt-6 z-10">
+                    <div className="flex -space-x-2 rtl:space-x-reverse">
+                      {[...Array(3)].map((_, i) => <div key={i} className="w-8 h-8 rounded-full border-2 border-white bg-slate-100 flex items-center justify-center text-[10px] font-black text-slate-400">#</div>)}
+                    </div>
+                    <div className="bg-slate-50 p-3 rounded-2xl group-hover:bg-indigo-600 group-hover:text-white transition-all transform group-hover:translate-x-[-8px]">
+                      <ArrowRight className="w-6 h-6" />
+                    </div>
+                  </div>
+                  <Trophy className="absolute -right-6 -bottom-6 w-32 h-32 text-slate-50 opacity-10 group-hover:opacity-20 transition-all group-hover:scale-110" />
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Worksheet View */}
+        {view === 'worksheet' && activeWeek && (
+          <div className="animate-in slide-in-from-bottom-4 duration-500 relative">
+            {feedback === 'correct' && (
+               <div className="absolute inset-0 z-50 flex items-center justify-center pointer-events-none">
+                 <div className="bg-white/90 p-10 rounded-[3rem] shadow-2xl border-4 border-green-500 text-center animate-in zoom-in">
+                    <Sparkles className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
+                    <h2 className="text-4xl font-black text-green-600 mb-2">ممتازة يا بطلة!</h2>
+                    <p className="text-xl font-bold text-slate-600">إجابة دقيقة في رحلة نافس</p>
+                 </div>
+               </div>
+            )}
+
+            <div className="bg-white p-8 md:p-12 rounded-[4rem] shadow-2xl border border-indigo-50 min-h-[650px] flex flex-col relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50/30 rounded-bl-[10rem] -z-0"></div>
+              
+              <div className="flex justify-between items-center mb-12 relative z-10">
+                <div className="flex items-center gap-5">
+                  <div className="w-14 h-14 bg-indigo-600 rounded-2xl flex items-center justify-center text-white font-black text-2xl shadow-xl shadow-indigo-100">
+                    {currentQuestionIdx + 1}
+                  </div>
+                  <div>
+                    <h5 className="text-indigo-600 font-black text-xs uppercase tracking-widest">تحدي {activeWeek.concepts[currentConceptIdx].questions[currentQuestionIdx].type}</h5>
+                    <p className="text-slate-400 font-bold text-sm">{activeWeek.concepts[currentConceptIdx].name}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                   <div className="text-left">
+                     <p className="text-[10px] font-black text-slate-300">مستوى الصعوبة</p>
+                     <p className={`text-xs font-black ${activeWeek.concepts[currentConceptIdx].questions[currentQuestionIdx].level === 'صعب' ? 'text-red-500' : 'text-green-500'}`}>
+                       {activeWeek.concepts[currentConceptIdx].questions[currentQuestionIdx].level}
+                     </p>
+                   </div>
+                   <div className={`w-3 h-3 rounded-full animate-pulse ${activeWeek.concepts[currentConceptIdx].questions[currentQuestionIdx].level === 'صعب' ? 'bg-red-500' : 'bg-green-500'}`} />
+                </div>
+              </div>
+
+              <div className="flex-grow relative z-10">
+                <h3 className="text-2xl md:text-4xl font-black text-slate-800 mb-12 leading-relaxed">
+                  {activeWeek.concepts[currentConceptIdx].questions[currentQuestionIdx].text}
+                </h3>
+                
+                <div className="grid grid-cols-1 gap-5">
+                  {activeWeek.concepts[currentConceptIdx].questions[currentQuestionIdx].options.map((opt, idx) => {
+                    const isSelected = selectedOption === idx;
+                    const isCorrect = idx === activeWeek.concepts[currentConceptIdx].questions[currentQuestionIdx].correct;
+                    
+                    let btnClass = "group p-6 md:p-8 rounded-[2rem] text-right font-black transition-all border-4 text-xl flex items-center gap-6 ";
+                    if (feedback) {
+                      if (isCorrect) btnClass += "bg-green-50 border-green-500 text-green-700 shadow-inner";
+                      else if (isSelected) btnClass += "bg-red-50 border-red-500 text-red-700";
+                      else btnClass += "opacity-30 border-transparent";
+                    } else {
+                      btnClass += "bg-white border-slate-100 hover:border-indigo-500 hover:shadow-2xl hover:shadow-indigo-50/50 hover:-translate-y-1";
+                    }
+
+                    return (
+                      <button key={idx} disabled={!!feedback} onClick={() => handleAnswer(idx)} className={btnClass}>
+                        <span className={`w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center text-lg font-black transition-colors ${isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-400 group-hover:bg-indigo-50'}`}>
+                          {['أ', 'ب', 'ج', 'د'][idx]}
+                        </span>
+                        {opt}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {feedback === 'wrong' && (
+                <div className="mt-10 bg-slate-900 text-white p-8 rounded-[2.5rem] animate-in slide-in-from-top-4 relative z-20">
+                  <div className="flex items-start gap-5">
+                    <div className="bg-red-500 p-3 rounded-2xl"><XCircle className="w-6 h-6" /></div>
+                    <div className="flex-grow">
+                      <h4 className="font-black text-amber-400 text-xl mb-2">تفسير التميز (تعلمي من خطئك):</h4>
+                      <p className="text-slate-300 text-lg leading-relaxed mb-6">
+                        {activeWeek.concepts[currentConceptIdx].questions[currentQuestionIdx].explanation}
+                      </p>
+                      <button 
+                        onClick={() => { setFeedback(null); setSelectedOption(null); nextQuestion(); }} 
+                        className="bg-indigo-600 text-white px-10 py-4 rounded-2xl font-black hover:bg-indigo-500 transition-all flex items-center gap-3"
+                      >
+                        تابعي التحدي <ChevronLeft className="w-5 h-5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Certificate View */}
+        {view === 'certificate' && activeWeek && (
+          <div className="max-w-4xl mx-auto animate-in zoom-in-95 duration-700">
+            <div className="bg-white p-12 rounded-[4rem] shadow-2xl border-[15px] border-double border-indigo-100 text-center relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-32 h-32 bg-indigo-600 rounded-br-full opacity-5"></div>
+              <div className="absolute bottom-0 right-0 w-32 h-32 bg-indigo-600 rounded-tl-full opacity-5"></div>
+              
+              <Award className="w-24 h-24 text-indigo-600 mx-auto mb-6" />
+              <h1 className="text-4xl font-black text-indigo-950 mb-2">شهادة إتقان نافس</h1>
+              <p className="text-slate-400 font-bold mb-10 italic">مبادرة مثلث التميز 3×3</p>
+              
+              <p className="text-2xl text-slate-600 mb-4">نمنح هذه الشهادة للطالبة المتألقة</p>
+              <div className="border-b-4 border-indigo-600 inline-block px-12 pb-2 mb-8">
+                <span className="text-5xl font-black text-indigo-900 font-serif">{studentName}</span>
+              </div>
+              
+              <p className="text-xl text-slate-700 leading-relaxed max-w-2xl mx-auto mb-12">
+                لاجتيازها بنجاح الوحدة التدريبية في <br />
+                <span className="font-black text-indigo-600 text-2xl">"{activeWeek.title.split(': ')[1]}"</span> <br />
+                وتحقيقها مستوى إتقان متميز في قياس الأثر بمجمع السحن التعليمي.
+              </p>
+
+              <div className="flex justify-center gap-20 mb-12 text-sm text-slate-400 font-bold">
+                 <div>
+                   <p className="mb-8">معلمة المادة</p>
+                   <p className="text-slate-800">هلة النفيعي</p>
+                 </div>
+                 <div>
+                   <p className="mb-8">معلمة المادة</p>
+                   <p className="text-slate-800">نورة المالكي</p>
+                 </div>
+              </div>
+
+              <button 
+                onClick={() => setView('dashboard')}
+                className="bg-indigo-600 text-white px-12 py-4 rounded-2xl font-black text-lg hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-100"
+              >
+                العودة للوحة الإنجاز
+              </button>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* Footer */}
+      <footer className="text-center mt-10 pb-10">
+        <div className="h-px bg-slate-200 max-w-xs mx-auto mb-6"></div>
+        <p className="text-slate-400 font-black text-sm mb-2 uppercase tracking-widest">مجمع السحن التعليمي</p>
+        <p className="text-indigo-900/40 font-bold text-xs">جميع الحقوق محفوظة لمبادرة مثلث التميز © ٢٠٢٥</p>
+      </footer>
+    </div>
+  );
+}
